@@ -28,7 +28,7 @@ Unzip it. It's half a Gigabyte. You have to perform the following hocus pocus to
 > bootstrap.bat
 > b2 toolset=msvc threadapi=win32 link=static runtime-link=static variant=release address-model=32 --with-filesystem --with-locale --with-regex --with-system --with-iostreams
  ```
-  
+
 3. Download Google Test:
 https://code.google.com/p/googletest/downloads/detail?name=gtest-1.7.0.zip.
 You must build it - did not go into this.
@@ -39,8 +39,10 @@ http://www.opentissue.org/mediawiki/index.php/Using_CMake).
 4. Run CMake (for instance from the start menu) and point it to source and
 build dirs:
 
-
+  ![paths and variables](images/paths.jpg)
   Then click configure, let it create the build dir and choose:
+
+  ![msvc2013](images/generator.jpg)
  if you want to respecify these options go to File > Delete Cache. Add the
 `BOOST_ROOT` (_case sensitive_) variable of type PATH - point it to the folder
 that contains `boost.png`. Reclick configure again - get:
@@ -52,10 +54,10 @@ Found the following Boost libraries:
   filesystem
   system
   iostreams
-Could NOT find GTest (missing:  GTEST_LIBRARY GTEST_INCLUDE_DIR GTEST_MAIN_LIBRARY) 
+Could NOT find GTest (missing:  GTEST_LIBRARY GTEST_INCLUDE_DIR GTEST_MAIN_LIBRARY)
 Configuring done
  ```
- Could not find GTest cause I did not build it. 
+ Could not find GTest cause I did not build it.
 
 5. Hit Generate
 
