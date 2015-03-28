@@ -45,7 +45,7 @@ build dirs:
   ![msvc2013](images/generator.jpg)
  if you want to respecify these options go to File > Delete Cache. Add the
 `BOOST_ROOT` (_case sensitive_) variable of type PATH - point it to the folder
-that contains `boost.png`. Reclick configure again - get:
+that contains `boost.png` - see the first pic. Reclick configure again - get:
  ```
 Boost version: 1.56.0
 Found the following Boost libraries:
@@ -62,3 +62,6 @@ Configuring done
 5. Hit Generate
 
 6. Done ! Double click`libloadorder\build\libloadorder.sln`.
+
+NB: I am using Visual Studio 2013 - the above procedure builds a libloadorder.lib.
+Still not found how to build the dlls.
