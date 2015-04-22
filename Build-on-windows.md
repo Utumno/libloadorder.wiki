@@ -18,8 +18,7 @@ $ git remote add upstream git@github.com:WrinklyNinja/libloadorder.git
 $ git pull upstream
 $ git rebase upstream/master
  ```
- [Creating a pull request to update the fork from the github web gui](
-http://stackoverflow.com/q/7244321/281545) is just noise to me.
+
 1. Download and install CMake: http://www.cmake.org/download/
 2. Download Boost 1.56.0: http://sourceforge.net/projects/boost/files/boost/1.56.0/.
 Unzip it. It's half a Gigabyte. You have to perform the following hocus pocus to build it
@@ -63,5 +62,20 @@ Configuring done
 
 6. Done ! Double click`libloadorder\build\libloadorder.sln`.
 
-NB: I am using Visual Studio 2013 - the above procedure builds a libloadorder.lib.
-Still not found how to build the dlls.
+NB: I am using Visual Studio 2013
+
+The above procedure builds a libloadorder.lib. _**To build the dlls**_ you have to right
+click on solution > Configuration Manager > change to
+a _Release_ build (or from toolbar) - the default (_Debug_) build will fail screaming:
+
+> 2>LINK : fatal error LNK1104: cannot open file 'libboost_filesystem-vc120-mt-sgd-1_58.lib'
+
+(note the 1.58 boost version, recommended since I wrote this guide).
+
+I asked about this [here](
+http://stackoverflow.com/questions/29809014/2link-fatal-error-lnk1104-cannot-open-file-libboost-filesystem-vc120-mt-sgd)
+
+Still the dlls are not the same size as those posted by wrinkly ninja (see for instance
+https://github.com/wrye-bash/wrye-bash/commit/b79a4c2d23348c8824cc7a22e9b55b37a1abae8b)
+
+Investigating...
