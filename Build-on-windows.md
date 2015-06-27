@@ -20,7 +20,7 @@ $ git rebase upstream/master
  ```
 
 1. Download and install CMake: http://www.cmake.org/download/
-2. Download Boost 1.56.0: http://sourceforge.net/projects/boost/files/boost/1.56.0/.
+2. Download Boost 1.58.0: http://sourceforge.net/projects/boost/files/boost/1.58.0/.
 Unzip it. It's half a Gigabyte. You have to perform the following hocus pocus to build it
 (in cmd, in the folder where you unzipped it):
  ```
@@ -30,10 +30,12 @@ Unzip it. It's half a Gigabyte. You have to perform the following hocus pocus to
 
 3. Download Google Test:
 https://code.google.com/p/googletest/downloads/detail?name=gtest-1.7.0.zip.
-You must build it - did not go into this.
+You must build it: https://github.com/Utumno/libloadorder/wiki/Build-gtest-on-visual-studio
 
-Now on to generating MSVS project files(some info from
+Now on to generating MSVS project files for liblo (some info from
 http://www.opentissue.org/mediawiki/index.php/Using_CMake).
+
+_NB: I am using Visual Studio 2013_
 
 4. Run CMake (for instance from the start menu) and point it to source and
 build dirs:
@@ -42,40 +44,57 @@ build dirs:
   Then click configure, let it create the build dir and choose:
 
   ![msvc2013](images/generator.jpg)
- if you want to respecify these options go to File > Delete Cache. Add the
-`BOOST_ROOT` (_case sensitive_) variable of type PATH - point it to the folder
-that contains `boost.png` - see the first pic. Reclick configure again - get:
- ```
-Boost version: 1.56.0
-Found the following Boost libraries:
-  locale
-  regex
-  filesystem
-  system
-  iostreams
-Could NOT find GTest (missing:  GTEST_LIBRARY GTEST_INCLUDE_DIR GTEST_MAIN_LIBRARY)
-Configuring done
- ```
- Could not find GTest cause I did not build it.
+ if you want to respecify these options go to File > Delete Cache.
+ It will error out as it can't find boost and warn that it can't find GTEST too.
+ So add the `BOOST_ROOT` (_case sensitive_) variable of type PATH - point it to
+ the folder that contains `boost.png`. Also add the `GTEST_ROOT` variable
+ pointing it to, well, the root of your gtest unzip. Finally check
+ `BUILD_SHARED_LIBRARIES` if you want to build the dlls (you want) - otherwise
+ VS will build a libloadorder.lib.
+
+ Reclick configure again - get:
+
+ ![paths and DONE](images/configuring-done-PATHS.jpg)
+
+ Pheeew.
 
 5. Hit Generate
 
 6. Done ! Double click`libloadorder\build\libloadorder.sln`.
 
-NB: I am using Visual Studio 2013
+Notes:
 
-The above procedure builds a libloadorder.lib. _**To build the dlls**_ you have to right
-click on solution > Configuration Manager > change to
-a _Release_ build (or from toolbar) - the default (_Debug_) build will fail screaming:
+- First time I tried (I had no gtest) the default (_Debug_) build failed screaming:
 
-> 2>LINK : fatal error LNK1104: cannot open file 'libboost_filesystem-vc120-mt-sgd-1_58.lib'
+ > 2>LINK : fatal error LNK1104: cannot open file
+'libboost_filesystem-vc120-mt-sgd-1_58.lib'
 
-(note the 1.58 boost version, recommended since I wrote this guide).
-
-I asked about this [here](
+ I asked about this [here](
 http://stackoverflow.com/questions/29809014/2link-fatal-error-lnk1104-cannot-open-file-libboost-filesystem-vc120-mt-sgd)
 
-Still the dlls are not the same size as those posted by wrinkly ninja (see for instance
-https://github.com/wrye-bash/wrye-bash/commit/b79a4c2d23348c8824cc7a22e9b55b37a1abae8b)
+ It was solved by changing the Debug build to a _Release_ build.
 
-Investigating...
+- Both the BUILD_SHARED_LIBRARIES=ON and OFF debug builds fail for me to build
+the tests - I guess because I do not link to the debug version of gtest. Still
+unfortunately the Release build of the tests fails also for the (interesting)
+case of BUILD_SHARED_LIBRARIES=ON.
+
+  ```
+3>------ Build started: Project: tests, Configuration: Release Win32 ------
+3>  Building Custom Rule C:/Dropbox/eclipse_workspaces/c++/_LIBLO/libloadorder/CMakeLists.txt
+3>  CMake does not need to re-run because C:\Dropbox\eclipse_workspaces\c++\_LIBLO\libloadorder\build\CMakeFiles\generate.stamp is up-to-date.
+3>  main.cpp
+3>C:\Dropbox\eclipse_workspaces\c++\_LIBLO\libloadorder\src\tests/fixtures.h(116): warning C4244: 'argument' : conversion from 'std::streamoff' to 'unsigned int', possible loss of data
+3>main.obj : error LNK2019: unresolved external symbol "public: __thiscall liblo::Plugin::Plugin(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (??0Plugin@liblo@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function "protected: virtual void __thiscall OblivionOperationsTest::AssertInitialState(void)const " (?AssertInitialState@OblivionOperationsTest@@MBEXXZ)
+3>main.obj : error LNK2019: unresolved external symbol "public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __thiscall liblo::Plugin::Name(void)const " (?Name@Plugin@liblo@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) referenced in function "protected: virtual void __thiscall OblivionOperationsTest::AssertInitialState(void)const " (?AssertInitialState@OblivionOperationsTest@@MBEXXZ)
+3>main.obj : error LNK2019: unresolved external symbol "public: bool __thiscall liblo::Plugin::IsValid(struct _lo_game_handle_int const &)const " (?IsValid@Plugin@liblo@@QBE_NABU_lo_game_handle_int@@@Z) referenced in function "protected: virtual void __thiscall OblivionOperationsTest::AssertInitialState(void)const " (?AssertInitialState@OblivionOperationsTest@@MBEXXZ)
+  ```
+
+- You can see the build output and the CMake generated files in this branch:
+
+  [`https://github.com/Utumno/libloadorder/tree/msvc`](
+https://github.com/Utumno/libloadorder/tree/msvc)
+
+- The dlls are not the same size as those posted by wrinkly ninja (see for instance
+https://github.com/wrye-bash/wrye-bash/commit/b79a4c2d23348c8824cc7a22e9b55b37a1abae8b)
+but this seems normal.
